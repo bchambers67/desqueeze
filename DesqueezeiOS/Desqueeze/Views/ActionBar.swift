@@ -457,6 +457,8 @@ struct FactorControl: View {
                 .buttonStyle(.bordered)
             }
 
+            AxisPicker(axis: Binding(get: { model.axis }, set: { new in Task { await model.use(axis: new) } }))
+
             FactorSlider(factor: $factor)
         }
         .onChange(of: factor) { _, new in

@@ -180,6 +180,8 @@ struct WelcomeFlow: View {
     static let news = [
         Item(symbol: "slider.horizontal.3", title: "Live correction",
              text: "Drag the factor and the preview follows. It snaps to common lens squeezes; hold between two to fine-tune."),
+        Item(symbol: "arrow.up.and.down", title: "Horizontal and vertical lenses",
+             text: "Choose which way your lens squeezed. Horizontal is the usual one; vertical is for a lens turned on its side."),
         Item(symbol: "sparkle.magnifyingglass", title: "Finds squeezed photos",
              text: "Switch it on in Settings and StillScope looks through your recent photos, on your device, and offers to queue the ones that need correcting."),
         Item(symbol: "checkmark.circle", title: "Batches your way",
@@ -194,7 +196,7 @@ struct WelcomeFlow: View {
         Item(symbol: "photo.on.rectangle.angled", title: "Choose your photos",
              text: "Tap Choose Photos. Pick one to correct and inspect, or several to work through as a batch."),
         Item(symbol: "arrow.left.and.right", title: "Set the squeeze",
-             text: "Tap the factor at the bottom to open the slider. Match it to your lens, or drag until the proportions look right. Tap outside to put it away."),
+             text: "Tap the factor at the bottom to open the slider. Pick Horizontal or Vertical for the way your lens squeezed, then match the factor to the lens or drag until the proportions look right. Tap outside to put it away."),
         Item(symbol: "plus.magnifyingglass", title: "Check the detail",
              text: "Tap the photo, or the magnifier, to inspect it at 1:1 with pinch and double-tap zoom."),
         Item(symbol: "checkmark.circle", title: "Choose which to correct",

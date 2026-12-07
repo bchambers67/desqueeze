@@ -5,6 +5,7 @@ import DesqueezeCore
 struct Rendered: Equatable, Sendable {
     var factor: Double
     var longestEdge: Int
+    var axis: Squeeze.Axis = .horizontal
 }
 
 struct Unreadable: Error, LocalizedError {
@@ -47,7 +48,7 @@ final class FakeRenderer: FrameRenderer, @unchecked Sendable {
     }
     func preview(of source: Data, squeeze: Squeeze, longestEdge: Int) async throws -> Rendered {
         await gate?.hold(squeeze.factor)
-        return Rendered(factor: squeeze.factor, longestEdge: longestEdge)
+        return Rendered(factor: squeeze.factor, longestEdge: longestEdge, axis: squeeze.axis)
     }
     /// The matte each export was asked for, in order.
     var mattes: [Matte?] = []

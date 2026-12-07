@@ -32,7 +32,8 @@ struct BatchPane: View {
         .background(Brand.ground)
         .sheet(item: $editing) { item in
             ItemFactorSheet(name: item.name, current: item.squeeze,
-                            batchFactor: model.session.squeeze.factor) { squeeze in
+                            batchFactor: model.session.squeeze.factor,
+                            batchAxis: model.session.squeeze.axis) { squeeze in
                 batch.setSqueeze(squeeze, for: item.id)
             }
         }
@@ -58,7 +59,8 @@ struct BatchPane: View {
     }
 
     private func tile(_ item: Batch.Item) -> some View {
-        let factor = (item.squeeze ?? model.session.squeeze).factor
+        let squeeze = item.squeeze ?? model.session.squeeze
+        let factor = squeeze.factor
         let locked = batch.isRunning || item.state == .done
 
         return VStack(spacing: 6) {
@@ -70,7 +72,7 @@ struct BatchPane: View {
                         let shot = CGFloat(frame.image.width) / CGFloat(max(frame.image.height, 1))
                         Image(decorative: frame.image, scale: 1)
                             .resizable()
-                            .aspectRatio(shot * factor, contentMode: .fit)
+                            .aspectRatio(shot * squeeze.aspectMultiplier, contentMode: .fit)
                             .opacity(item.state == .done ? 0.55 : item.isSelected ? 1 : 0.35)
                     } else {
                         ProgressView().tint(Brand.accent)
@@ -159,12 +161,15 @@ private struct ItemFactorSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var factor: Double
+    @State private var axis: Squeeze.Axis
 
-    init(name: String, current: Squeeze?, batchFactor: Double, choose: @escaping (Squeeze?) -> Void) {
+    init(name: String, current: Squeeze?, batchFactor: Double, batchAxis: Squeeze.Axis,
+         choose: @escaping (Squeeze?) -> Void) {
         self.name = name
         self.follows = current == nil
         self.choose = choose
         _factor = State(initialValue: FactorSlider.clamped(current?.factor ?? batchFactor))
+        _axis = State(initialValue: current?.axis ?? batchAxis)
     }
 
     var body: some View {
@@ -183,6 +188,8 @@ private struct ItemFactorSheet: View {
                 .disabled(follows)
             }
 
+            AxisPicker(axis: $axis)
+
             FactorSlider(factor: $factor)
 
             SheetDoneButton { dismiss() }
@@ -191,7 +198,8 @@ private struct ItemFactorSheet: View {
         .padding(.top, 22)
         .padding(.bottom, 12)
         .ignoresSafeArea(.container, edges: .horizontal)
-        .onChange(of: factor) { _, new in choose(Squeeze(factor: new)) }
+        .onChange(of: factor) { _, new in choose(Squeeze(factor: new, axis: axis)) }
+        .onChange(of: axis) { _, new in choose(Squeeze(factor: factor, axis: new)) }
         .fittedSheet()
         .presentationDragIndicator(.visible)
     }

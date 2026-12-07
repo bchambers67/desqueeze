@@ -67,7 +67,20 @@ public final class BatchQueue<Renderer: FrameRenderer> {
     public func apply(_ new: Squeeze, replacing old: Squeeze) {
         for index in items.indices where items[index].state != .done {
             if items[index].isSelected {
-                items[index].squeeze = new
+                // A new factor does not change which way a photo was squeezed.
+                items[index].squeeze = Squeeze(factor: new.factor, axis: items[index].squeeze?.axis ?? new.axis)
+            } else if items[index].squeeze == nil {
+                items[index].squeeze = old
+            }
+        }
+    }
+
+    /// A new axis for the selection. Each selected photo keeps its own factor
+    /// (the batch's, if it had none); photos left out are held as they were.
+    public func applyAxis(_ axis: Squeeze.Axis, replacing old: Squeeze) {
+        for index in items.indices where items[index].state != .done {
+            if items[index].isSelected {
+                items[index].squeeze = Squeeze(factor: (items[index].squeeze ?? old).factor, axis: axis)
             } else if items[index].squeeze == nil {
                 items[index].squeeze = old
             }
@@ -105,11 +118,13 @@ public final class BatchQueue<Renderer: FrameRenderer> {
         items[index].state = state
     }
 
-    /// `IMG_0001.HEIC` at 1.5× → `IMG_0001_desqueeze_1_50x.jpg`. The factor goes
+    /// `IMG_0001.HEIC` at 1.5× → `IMG_0001_desqueeze_1_50x.jpg`, or `..._desqueeze_v1_50x.jpg` when vertical. The factor goes
     /// in the name without a dot, so it cannot be mistaken for an extension.
     static func outputName(for name: String, squeeze: Squeeze) -> String {
         let base = name.split(separator: ".").dropLast().joined(separator: ".")
         let tag = String(format: "%.2f", squeeze.factor).replacingOccurrences(of: ".", with: "_")
-        return "\(base.isEmpty ? name : base)_desqueeze_\(tag)x.jpg"
+        // A vertical correction says so, so the two are never mistaken for each other.
+        let axis = squeeze.axis == .vertical ? "v" : ""
+        return "\(base.isEmpty ? name : base)_desqueeze_\(axis)\(tag)x.jpg"
     }
 }

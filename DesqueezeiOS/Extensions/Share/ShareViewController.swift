@@ -49,7 +49,7 @@ final class ShareViewController: UIViewController {
         Task { @MainActor in
             do {
                 let jpeg = try await model.export()
-                let name = String(format: "desqueeze_%.2fx.jpg", model.factor)
+                let name = model.squeeze.outputFileName
                 try await PhotoLibraryWriter.save(jpeg: jpeg, named: name)
                 extensionContext?.completeRequest(returningItems: nil)
             } catch {

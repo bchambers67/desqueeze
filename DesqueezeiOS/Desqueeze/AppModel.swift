@@ -426,6 +426,27 @@ final class AppModel {
         if mode == .batch { batch.apply(session.squeeze, replacing: before) }
     }
 
+    /// The direction of the squeeze being corrected: the open photo's, or,
+    /// with a batch open, what the selected photos share.
+    var axis: Squeeze.Axis {
+        mode == .batch ? selectionAxis ?? session.squeeze.axis : session.squeeze.axis
+    }
+
+    /// The direction every selected photo shares, or `nil` when they differ.
+    var selectionAxis: Squeeze.Axis? {
+        let chosen = batch.items.filter(\.isSelected).map { ($0.squeeze ?? session.squeeze).axis }
+        guard let first = chosen.first, chosen.allSatisfy({ $0 == first }) else { return nil }
+        return first
+    }
+
+    /// A change of direction. With a batch open it goes to the selected
+    /// photos, each keeping its own factor.
+    func use(axis: Squeeze.Axis) async {
+        let before = session.squeeze
+        await session.setAxis(axis)
+        if mode == .batch { batch.applyAxis(axis, replacing: before) }
+    }
+
     private func setSessionFactor(_ factor: Double) async {
         let onStop = SqueezePreset.selectable.first { preset in
             preset.factor.map { abs($0 - factor) < 0.005 } ?? false
@@ -461,6 +482,7 @@ final class AppModel {
 
     /// Brings the slider to what the selection shares, without changing any photo.
     private func showSelectionFactor() async {
+        if let axis = selectionAxis, axis != session.squeeze.axis { await session.setAxis(axis) }
         guard let shared = selectionFactor, abs(shared - session.squeeze.factor) > 0.001 else { return }
         await setSessionFactor(shared)
     }
@@ -496,7 +518,7 @@ final class AppModel {
 
     func saveToLibrary() async {
         do {
-            let name = String(format: "desqueeze_%.2fx.jpg", session.squeeze.factor)
+            let name = session.squeeze.outputFileName
             try await PhotoLibraryWriter.save(jpeg: try await session.export(), named: name)
             let learned = learn(from: openLibraryID, factor: session.squeeze.factor)
             notice = Notice(text: "Saved to your library.", isError: false)
@@ -519,7 +541,7 @@ final class AppModel {
     func share() async {
         do {
             let data = try await session.export()
-            let name = String(format: "desqueeze_%.2fx.jpg", session.squeeze.factor)
+            let name = session.squeeze.outputFileName
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
             try data.write(to: url, options: .atomic)
             sharedFile = SharedFile(url: url)

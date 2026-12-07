@@ -8,6 +8,8 @@ import SwiftUI
 @MainActor @Observable
 final class QuickEditModel {
     var factor: Double = 2.0
+    var axis: Squeeze.Axis = .horizontal
+    var squeeze: Squeeze { Squeeze(factor: factor, axis: axis) }
     private(set) var picture: CGImage?
     private(set) var failure: String?
     private(set) var isWorking = false
@@ -39,7 +41,7 @@ final class QuickEditModel {
         guard let source else { throw NothingLoaded() }
         isWorking = true
         defer { isWorking = false }
-        let squeeze = Squeeze(factor: factor)
+        let squeeze = self.squeeze
         let size = squeeze.outputSize(for: try await renderer.size(of: source))
         let jpeg = try await renderer.export(source, squeeze: squeeze, matte: nil)
         return CaptureMetadata.carry(from: source, onto: jpeg, size: size)
@@ -79,7 +81,7 @@ struct QuickEditor: View {
                     let shot = CGFloat(picture.width) / CGFloat(max(picture.height, 1))
                     Image(decorative: picture, scale: 1)
                         .resizable()
-                        .aspectRatio(shot * model.factor, contentMode: .fit)
+                        .aspectRatio(shot * model.squeeze.aspectMultiplier, contentMode: .fit)
                         .padding(16)
                 } else if let failure = model.failure {
                     Text(failure)
@@ -99,6 +101,9 @@ struct QuickEditor: View {
                     .foregroundStyle(Brand.error)
                     .padding(.horizontal, 20)
             }
+
+            AxisPicker(axis: $model.axis)
+                .padding(.top, 8)
 
             FactorSlider(factor: $model.factor)
                 .padding(.horizontal, 20)
