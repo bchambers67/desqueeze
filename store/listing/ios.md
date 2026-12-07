@@ -23,7 +23,7 @@ Photographs shot through an anamorphic lens come out squeezed. StillScope stretc
 to their true proportions, so the frame you saw is the frame you keep.
 
 **Live correction.** Drag the factor slider and the preview follows at once. It snaps to the
-common lens squeezes, and holding between two of them lets you fine-tune.
+common lens squeezes, and holding between two of them lets you fine-tune. It corrects horizontal anamorphic lenses and vertical ones, for a lens turned on its side.
 
 **Look closely.** Tap the photo to inspect it at 1:1, with pinch, pan and double-tap zoom.
 

@@ -169,3 +169,19 @@ struct FactorSlider: View {
         .buttonRepeatBehavior(.enabled)
     }
 }
+
+/// Which way the lens squeezed: across the frame (the usual case) or down it,
+/// for a lens turned on its side.
+struct AxisPicker: View {
+    @Binding var axis: Squeeze.Axis
+
+    var body: some View {
+        Picker("Squeeze direction", selection: $axis) {
+            Text("Horizontal").tag(Squeeze.Axis.horizontal)
+            Text("Vertical").tag(Squeeze.Axis.vertical)
+        }
+        .pickerStyle(.segmented)
+        .frame(maxWidth: 280)
+        .accessibilityHint("Horizontal is the usual squeeze. Vertical is for a lens turned on its side.")
+    }
+}

@@ -55,8 +55,17 @@ actor CoreImageRenderer: FrameRenderer {
     private func widened(_ image: CIImage, by squeeze: Squeeze) -> CIImage {
         let filter = CIFilter.lanczosScaleTransform()
         filter.inputImage = image
-        filter.scale = 1
-        filter.aspectRatio = Float(squeeze.factor)
+        switch squeeze.axis {
+        case .horizontal:
+            // Scale held at 1; the aspect ratio alone widens the frame.
+            filter.scale = 1
+            filter.aspectRatio = Float(squeeze.factor)
+        case .vertical:
+            // The scale grows both sides by the factor, and the aspect ratio
+            // takes the width back to where it was: only the height is stretched.
+            filter.scale = Float(squeeze.factor)
+            filter.aspectRatio = Float(1 / squeeze.factor)
+        }
         return filter.outputImage ?? image
     }
 

@@ -73,7 +73,15 @@ public final class EditorSession<Renderer: FrameRenderer> {
     public func choose(_ preset: SqueezePreset) async {
         guard let factor = preset.factor else { return }
         self.preset = preset
-        squeeze = Squeeze(factor: factor)
+        squeeze = Squeeze(factor: factor, axis: squeeze.axis)
+        await render()
+    }
+
+    /// Which way the lens squeezed. The factor is kept; the frame is shaped
+    /// the other way and drawn again.
+    public func setAxis(_ axis: Squeeze.Axis) async {
+        guard axis != squeeze.axis else { return }
+        squeeze = Squeeze(factor: squeeze.factor, axis: axis)
         await render()
     }
 
@@ -99,7 +107,7 @@ public final class EditorSession<Renderer: FrameRenderer> {
     public func type(_ text: String) async {
         typedFactor = text
         preset = .custom
-        guard let typed = Squeeze(typed: text) else {
+        guard let typed = Squeeze(typed: text, axis: squeeze.axis) else {
             typedFactorIsValid = false
             return
         }
